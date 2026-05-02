@@ -1,3 +1,8 @@
+// Package salvador is a Redis-backed task workflow engine.
+//
+// It persists tasks to a pluggable Store, runs ordered Workflow steps,
+// and supports horizontal scaling by running multiple Engine instances
+// against a shared backend.
 package salvador
 
 import (
@@ -12,9 +17,9 @@ import (
 
 // Engine runs workflows by polling Redis for pending tasks and executing steps in order.
 type Engine struct {
-	store     Store
-	workflows map[string]*Workflow
-	mu        sync.RWMutex
+	store        Store
+	workflows    map[string]*Workflow
+	mu           sync.RWMutex
 	pollInterval time.Duration
 	concurrency  int
 	logger       *log.Logger
@@ -147,7 +152,7 @@ func (e *Engine) poll(ctx context.Context, workflowName string) {
 	}
 }
 
-func (e *Engine) execute(ctx context.Context, workflowName string, taskID string) {
+func (e *Engine) execute(ctx context.Context, workflowName, taskID string) {
 	e.mu.RLock()
 	wf := e.workflows[workflowName]
 	e.mu.RUnlock()

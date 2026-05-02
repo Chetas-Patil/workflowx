@@ -45,6 +45,8 @@ func (s *RedisStore) queueKey(workflowName string) string {
 	return fmt.Sprintf("%squeue:%s", s.keyPrefix, workflowName)
 }
 
+// Save persists a task to Redis under the configured key prefix. It always
+// updates Task.UpdatedAt before writing.
 func (s *RedisStore) Save(ctx context.Context, task *Task) error {
 	task.UpdatedAt = time.Now().UTC()
 	data, err := json.Marshal(task)
@@ -54,6 +56,8 @@ func (s *RedisStore) Save(ctx context.Context, task *Task) error {
 	return s.client.Set(ctx, s.taskKey(task.ID), data, 0).Err()
 }
 
+// Get retrieves a task by ID. Returns a wrapped error containing "not found"
+// when the key does not exist in Redis.
 func (s *RedisStore) Get(ctx context.Context, id string) (*Task, error) {
 	data, err := s.client.Get(ctx, s.taskKey(id)).Bytes()
 	if err != nil {
@@ -69,10 +73,13 @@ func (s *RedisStore) Get(ctx context.Context, id string) (*Task, error) {
 	return &task, nil
 }
 
-func (s *RedisStore) Enqueue(ctx context.Context, workflowName string, taskID string) error {
+// Enqueue appends a task ID to the head of the workflow's pending queue (LPUSH).
+func (s *RedisStore) Enqueue(ctx context.Context, workflowName, taskID string) error {
 	return s.client.LPush(ctx, s.queueKey(workflowName), taskID).Err()
 }
 
+// Dequeue removes and returns the next task ID from the workflow's pending
+// queue (RPOP). Returns an empty string with a nil error when the queue is empty.
 func (s *RedisStore) Dequeue(ctx context.Context, workflowName string) (string, error) {
 	val, err := s.client.RPop(ctx, s.queueKey(workflowName)).Result()
 	if err != nil {

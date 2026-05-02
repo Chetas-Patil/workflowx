@@ -46,7 +46,7 @@ func (m *memStore) Get(_ context.Context, id string) (*salvador.Task, error) {
 	return &cp, nil
 }
 
-func (m *memStore) Enqueue(_ context.Context, workflowName string, taskID string) error {
+func (m *memStore) Enqueue(_ context.Context, workflowName, taskID string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.queues[workflowName] = append(m.queues[workflowName], taskID)
@@ -72,19 +72,19 @@ func TestEngineRunsStepsInOrder(t *testing.T) {
 	var order []string
 
 	wf := salvador.NewWorkflow("test-wf")
-	wf.Step("step-1", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("step-1", func(_ context.Context, _ *salvador.Task) error {
 		mu.Lock()
 		order = append(order, "step-1")
 		mu.Unlock()
 		return nil
 	})
-	wf.Step("step-2", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("step-2", func(_ context.Context, _ *salvador.Task) error {
 		mu.Lock()
 		order = append(order, "step-2")
 		mu.Unlock()
 		return nil
 	})
-	wf.Step("step-3", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("step-3", func(_ context.Context, _ *salvador.Task) error {
 		mu.Lock()
 		order = append(order, "step-3")
 		mu.Unlock()
@@ -131,13 +131,13 @@ func TestEngineStepFailure(t *testing.T) {
 	store := newMemStore()
 
 	wf := salvador.NewWorkflow("fail-wf")
-	wf.Step("ok-step", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("ok-step", func(_ context.Context, _ *salvador.Task) error {
 		return nil
 	})
-	wf.Step("bad-step", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("bad-step", func(_ context.Context, _ *salvador.Task) error {
 		return fmt.Errorf("something went wrong")
 	})
-	wf.Step("never-runs", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("never-runs", func(_ context.Context, _ *salvador.Task) error {
 		t.Error("this step should not run")
 		return nil
 	})
