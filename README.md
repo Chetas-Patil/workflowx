@@ -4,8 +4,8 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/workflowx/salvador.svg)](https://pkg.go.dev/github.com/workflowx/salvador)
 [![Go Version](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/dl/)
-[![CI](https://github.com/Chetas1/workflowx/actions/workflows/ci.yml/badge.svg)](https://github.com/Chetas1/workflowx/actions/workflows/ci.yml)
-[![Security](https://github.com/Chetas1/workflowx/actions/workflows/security.yml/badge.svg)](https://github.com/Chetas1/workflowx/actions/workflows/security.yml)
+[![CI](https://github.com/Chetas-Patil/workflowx/actions/workflows/ci.yml/badge.svg)](https://github.com/Chetas-Patil/workflowx/actions/workflows/ci.yml)
+[![Security](https://github.com/Chetas-Patil/workflowx/actions/workflows/security.yml/badge.svg)](https://github.com/Chetas-Patil/workflowx/actions/workflows/security.yml)
 [![License](https://img.shields.io/badge/License-See%20LICENSE-informational)](LICENSE)
 
 ---
