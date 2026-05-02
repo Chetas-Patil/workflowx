@@ -16,7 +16,7 @@ func Example() {
 	// 2. Define a workflow with ordered steps
 	wf := salvador.NewWorkflow("process-order")
 
-	wf.Step("validate", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("validate", func(_ context.Context, task *salvador.Task) error {
 		var order map[string]any
 		if err := json.Unmarshal(task.Body, &order); err != nil {
 			return fmt.Errorf("invalid order payload: %w", err)
@@ -25,12 +25,12 @@ func Example() {
 		return nil
 	})
 
-	wf.Step("charge-payment", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("charge-payment", func(_ context.Context, task *salvador.Task) error {
 		log.Printf("charging payment for task %s", task.ID)
 		return nil
 	})
 
-	wf.Step("ship", func(ctx context.Context, task *salvador.Task) error {
+	wf.Step("ship", func(_ context.Context, task *salvador.Task) error {
 		log.Printf("shipping order for task %s", task.ID)
 		return nil
 	})

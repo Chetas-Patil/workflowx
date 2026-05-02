@@ -2,8 +2,10 @@ package salvador
 
 import "time"
 
+// TaskStatus represents the lifecycle state of a Task.
 type TaskStatus string
 
+// Task lifecycle states. A task moves Pending -> Running -> (Complete | Failed).
 const (
 	TaskStatusPending  TaskStatus = "pending"
 	TaskStatusRunning  TaskStatus = "running"
